@@ -236,6 +236,11 @@ export function StockTickerGrid({
       source.addEventListener('stocks', handleStocks as EventListener);
       source.onerror = () => {
         setLoading(false);
+        setStocks((prev) => {
+          if (prev.length > 0) return prev;
+          setStatusMessage('Unable to connect to live stock stream.');
+          return prev;
+        });
       };
 
       return () => {
@@ -469,24 +474,32 @@ export function StockTickerGrid({
       {loading && !visibleStocks.length && filteredSymbols.length > 0 ? (
         <div className="mt-8 text-sm text-slate-400">Loading NSE quotes...</div>
       ) : visibleStocks.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-dashed border-white/10 bg-white/[0.02] p-8 text-center">
-          <p className="text-sm text-slate-300">
-            No stocks matching &ldquo;{searchQuery.trim()}&rdquo; in your current watchlist.
-          </p>
-          {cleanedSearch && (
-            <button
-              type="button"
-              onClick={() => {
-                setSymbols((prev) => (prev.includes(cleanedSearch) ? prev : [cleanedSearch, ...prev]));
-                setSearchQuery('');
-                setPage(1);
-              }}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#E87A24] px-4 py-2 text-xs font-bold text-[#0A0A0C] transition hover:bg-[#F28C3C]"
-            >
-              <Plus size={14} /> Add &amp; Track {cleanedSearch}
-            </button>
-          )}
-        </div>
+        searchQuery.trim() ? (
+          <div className="mt-8 rounded-2xl border border-dashed border-white/10 bg-white/[0.02] p-8 text-center">
+            <p className="text-sm text-slate-300">
+              No stocks matching &ldquo;{searchQuery.trim()}&rdquo; in your current watchlist.
+            </p>
+            {cleanedSearch && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSymbols((prev) =>
+                    prev.includes(cleanedSearch) ? prev : [cleanedSearch, ...prev]
+                  );
+                  setSearchQuery('');
+                  setPage(1);
+                }}
+                className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#E87A24] px-4 py-2 text-xs font-bold text-[#0A0A0C] transition hover:bg-[#F28C3C]"
+              >
+                <Plus size={14} /> Add &amp; Track {cleanedSearch}
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="mt-8 rounded-2xl border border-dashed border-white/10 bg-white/[0.02] p-8 text-center text-sm text-slate-400">
+            Waiting for live stock quotes...
+          </div>
+        )
       ) : (
         <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {visibleStocks.map((stock, index) => {

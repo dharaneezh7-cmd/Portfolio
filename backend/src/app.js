@@ -30,10 +30,25 @@ dotenv.config();
 const app = express();
 app.set('trust proxy', 1);
 
-const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+const configuredOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',')
+  .map((s) => s.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
+const allowedOrigins = Array.from(
+  new Set([...configuredOrigins, 'https://front-nu-blush.vercel.app'])
+);
+
 app.use(
   cors({
-    origin: clientUrl.split(',').map((s) => s.trim()),
+    origin(origin, callback) {
+      if (!origin) return callback(null, true);
+      const cleanOrigin = origin.replace(/\/+$/, '');
+      if (allowedOrigins.includes(cleanOrigin) || /\.vercel\.app$/i.test(cleanOrigin)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`CORS blocked for origin: ${origin}`));
+    },
     credentials: true,
   })
 );
