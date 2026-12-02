@@ -37,8 +37,12 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       setError(null);
       const result = await fetchPortfolio();
       setData(result);
-    } catch (err: any) {
-      setError(err?.response?.data?.message || err?.message || 'Failed to load portfolio data');
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : 'Unable to connect to backend. Showing sample data.';
+      setError(message);
       setData((prev) => prev ?? empty);
     } finally {
       setLoading(false);
