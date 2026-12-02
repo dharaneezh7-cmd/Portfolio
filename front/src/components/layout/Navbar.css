@@ -1,0 +1,49 @@
+
+.dharaneesh {
+    display: inline-block;
+    color: #ff6b35;
+    font-weight: 800;
+    cursor: pointer;
+
+    animation: nameReveal 1.2s ease-out both,
+                3s ease-in-out 1.2s infinite alternate;
+
+    transition: transform 0.35s ease,
+                text-shadow 0.35s ease,
+                color 0.35s ease;
+}
+
+.dharaneesh:hover {
+    color: #ff8c5a;
+    transform: translateY(-5px) scale(1.05);
+
+    text-shadow:
+        0 0 10px rgba(255, 107, 53, 0.7),
+        0 0 25px rgba(255, 107, 53, 0.5),
+        0 0 45px rgba(255, 107, 53, 0.3);
+}
+
+@keyframes nameReveal {
+    0% {
+        opacity: 0;
+        transform: translateY(25px);
+        filter: blur(8px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+    }
+}
+
+@keyframes nameGlow {
+    0% {
+        text-shadow: 0 0 5px rgba(255, 107, 53, 0.2);
+    }
+
+    100% {
+        text-shadow: 0 0 10px rgba(255, 107, 53, 0.5),
+                     0 0 25px rgba(255, 107, 53, 0.3);
+    }
+}
